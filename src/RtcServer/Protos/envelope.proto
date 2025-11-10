@@ -1,0 +1,35 @@
+syntax = "proto3";
+package rtc;
+
+option csharp_namespace = "RtcServer.Proto";
+
+enum MessageType {
+  MSG_UNSPECIFIED = 0;
+  MSG_CHAT        = 1;
+  MSG_PLAYER_STATE= 2;
+  MSG_ACK         = 3;
+  MSG_PEER_JOIN   = 4;
+  MSG_PLAYER_CREATED = 5;
+}
+
+message PeerJoin {
+  string peer_id = 1;
+}
+
+message Envelope {
+  string  room_id   = 1;
+  string  sender_id = 2;
+  uint64  msg_id    = 3;   
+  uint32  seq       = 4;   
+  MessageType type  = 5;
+  bool    reliable  = 6;
+  uint64  ts        = 7;   
+  bytes   payload   = 8;  
+}
+
+message Ack {
+  uint64 msg_id = 1;
+}
+
+message Ping { uint64 ts = 1; }
+message Pong { uint64 ts = 1; }

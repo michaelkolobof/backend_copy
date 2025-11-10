@@ -1,0 +1,59 @@
+name: Build and Deploy Backend
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      deploy_to_webgltest:
+        description: 'Deploy to webgltest.playserv.io'
+        type: boolean
+        required: true
+        default: false
+
+permissions:
+  contents: read
+  id-token: write
+  actions: read
+
+env:
+  GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+  WORKLOAD_IDENTITY_PROVIDER: ${{ vars.WORKLOAD_IDENTITY_PROVIDER }}
+  REGION: europe-west1
+  ZONE: europe-west1-d
+  IMAGE_REPO: rnd-backend
+  IMAGE_TAG: rnd-backend
+  INSTANCE_NAME: playserv-rnd-backend
+
+jobs:
+  build-deploy:
+    name: 'Build and Deploy Docker image'
+    runs-on: ubuntu-latest
+    if: ${{ github.ref == 'refs/heads/main' || github.event.inputs.deploy_to_webgltest == 'true' }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Authenticate to Google Cloud via WIF
+        id: auth
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: ${{ env.GCP_PROJECT_ID }}
+          workload_identity_provider: ${{ env.WORKLOAD_IDENTITY_PROVIDER }}
+
+      - name: Configure Docker auth
+        run: gcloud auth configure-docker ${{ env.REGION }}-docker.pkg.dev
+
+      - name: Build and push image
+        run: |
+          REPO="${{ env.REGION }}-docker.pkg.dev/${{ env.GCP_PROJECT_ID }}/${{ env.IMAGE_REPO }}/${{ env.IMAGE_TAG }}"
+          TAG=latest
+
+          docker build -t "${REPO}:${{ github.sha }}" -t "${REPO}:${TAG}" .
+          docker push "${REPO}:${TAG}"
+
+      - name: Restart instannce
+        run: |
+          gcloud compute instances reset ${{ env.INSTANCE_NAME }} --zone=${{ env.ZONE }}

@@ -1,0 +1,16 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RtcServer", "src\RtcServer\RtcServer.csproj", "{C90BA910-8E44-4149-BDB1-543544B95FFE}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{C90BA910-8E44-4149-BDB1-543544B95FFE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C90BA910-8E44-4149-BDB1-543544B95FFE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C90BA910-8E44-4149-BDB1-543544B95FFE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C90BA910-8E44-4149-BDB1-543544B95FFE}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
